@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Explore a papyrus surface one CT slice at a time. Compare proposed repairs, inspect the largest regression and examine all 128 patches across four Herculaneum scrolls.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>SheetPatch · Reading the shape of a scroll</title>
+<style>
+:root{--ink:#142825;--muted:#43615d;--paper:#f5f3eb;--line:#c6cfc6;--night:#10241f;--mint:#86f4c5;--green:#006852;--sand:#ffbe7b;--loss:#ae452a;--mono:ui-monospace,'Courier New',monospace}
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 system-ui,sans-serif;text-rendering:optimizeLegibility}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+a:focus-visible,input:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ba7637;outline-offset:5px}
+button,select,input{accent-color:var(--mint);font:inherit}button,select,summary,input[type=checkbox]{cursor:pointer}img,canvas,svg{display:block;max-width:100%}
+.wrap{width:min(1170px,90%);margin:auto}.night{background:var(--night);color:#f8f8f0}.night a{color:var(--mint)}
+header,.brand,nav,.actions,.controls,.led,.numbers,.legend,.meta,.filters,.readout,.row{display:flex;align-items:center}
+header{min-height:82px;gap:22px;justify-content:space-between;border-bottom:1px solid #456058}
+.brand{gap:11px;font-weight:670;font-size:22px;letter-spacing:-.9px}.brand svg{width:39px;height:40px}
+nav{flex-wrap:wrap;gap:15px 27px;font-size:.86rem}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+nav a:not(:last-child){color:#dbe7df}
+.hero{display:grid;grid-template-columns:.91fr 1.09fr;align-items:center;gap:clamp(32px,5vw,75px);padding:70px 0 72px}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(49px,5.4vw,79px);letter-spacing:-.052em;line-height:1.02;margin:18px 0 23px}
+h1 em{color:var(--mint);font-weight:400}h2{font-size:clamp(35px,4vw,54px);letter-spacing:-.047em;line-height:1.08;margin:13px 0 16px}h3{font-size:29px;letter-spacing:-.035em;line-height:1.16}
+.eyebrow,.meta,.readout,.num,.legend,dt{font:600 12px/1.45 var(--mono);letter-spacing:.065em}.eyebrow,.meta,dt{text-transform:uppercase}.eyebrow{color:var(--green)}
+.night .eyebrow{color:var(--mint)}.lead{max-width:51ch;color:#cbdad2;font-size:1.08rem}
+.actions{gap:19px 24px;flex-wrap:wrap;margin-top:29px;font-size:.93rem}
+.actions .button{background:var(--mint);color:var(--night);font-weight:650;text-decoration:none;padding:12px 19px;border-radius:5px}
+.actions .button:hover{background:#affadc}.small{font-size:.86rem;color:var(--muted)}.night .small{color:#b6c9bf}
+.instrument{padding:16px 18px 14px;border:1px solid #547166;background:#0a1715;border-radius:11px;box-shadow:0 12px 54px #081c1747}
+.meta{justify-content:space-between;gap:10px;color:#d1e2d9;margin-bottom:14px}
+.meta span:last-child{color:var(--mint)}#slice{width:100%;height:auto;background:#050a09;aspect-ratio:83/47;border-radius:3px}
+.controls{gap:12px;margin:13px 0 9px}.controls input{min-width:12px;width:100%;margin:0;cursor:ew-resize}
+.controls button{background:transparent;color:#e3f1e9;font-size:18px;border:1px solid #486359;border-radius:4px;height:34px;min-width:37px}
+.controls button:disabled{opacity:.4;cursor:default}.legend,.led{gap:7px}.legend{flex-wrap:wrap;justify-content:space-between;letter-spacing:0;color:#deebe4;row-gap:9px}
+.led input{margin:0;width:16px;height:16px}.mark{display:inline-block;width:18px;border-top:3px solid var(--mint)}.mark.dashed{border-top:3px dashed var(--sand)}
+.instrument figcaption{font-size:.8rem;color:#becfc7;border-top:1px solid #345148;padding-top:11px;margin-top:12px}
+section.detail{padding:70px 0;border-bottom:1px solid var(--line)}.intro{max-width:75ch;color:var(--muted)}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:23px 45px;margin-top:35px}
+.gap{border-top:2px solid var(--green);padding-top:19px}.gap.refuse{border-color:var(--loss)}
+.gap p{margin:12px 0 17px;font-size:.95rem;max-width:62ch}.gap a{font-size:.91rem;font-weight:630}
+.gap .num{color:var(--green);display:block;margin-bottom:10px}.gap.refuse .num{color:var(--loss)}
+.tabular{font-variant-numeric:tabular-nums}.filters{flex-wrap:wrap;gap:15px 21px;margin:27px 0 23px}
+.filters label{display:grid;gap:6px;font-size:.84rem;font-weight:600}
+select{background:#fffcf6;border:1px solid #a6b6aa;border-radius:4px;min-height:45px;padding:7px 28px 7px 12px;font-size:1rem;color:var(--ink);font-weight:430}
+.numbers{flex-wrap:wrap;gap:15px 35px;justify-content:space-between;border-top:1px solid var(--line);padding-top:21px}
+dl{margin:0;flex:1}dt{color:var(--muted)}dd{margin:2px 0 0;font-size:clamp(30px,3.2vw,45px);line-height:1.24;letter-spacing:-.045em;font-weight:490;color:var(--green);white-space:nowrap}
+#ref{color:var(--ink)}#chart{width:100%;height:236px;margin-top:13px;cursor:crosshair;touch-action:pan-y}
+.readout{flex-wrap:wrap;gap:8px 20px;letter-spacing:0;font-size:.86rem;background:#e7eae1;padding:12px 15px;border-radius:4px}
+#detail{flex:1 1 340px}.readout input{accent-color:var(--green);flex:1 1 220px;cursor:ew-resize}
+.key{display:flex;gap:11px 20px;flex-wrap:wrap;justify-content:space-between;font-size:.82rem;color:var(--muted);padding-bottom:12px}
+.key .sw{padding-right:9px;font-weight:600}.pos{color:var(--green)}.neg{color:var(--loss)}
+.how{margin-top:20px;font-size:.91rem;max-width:89ch}
+.gallery{margin-top:29px;display:grid;grid-template-columns:1fr .58fr;gap:28px;align-items:start}
+.plate{background:#fff;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.plate img{height:auto;width:100%}.plate figcaption{padding:11px 17px;font-size:.86rem;color:var(--muted);border-top:1px solid var(--line)}
+.row{justify-content:space-between;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:first-child{border-top:1px solid var(--line)}.row b{font-size:.96rem;font-weight:560;display:block}
+.row span{font:13px/1.6 var(--mono);color:var(--muted)}.row a{white-space:nowrap;font-size:.86rem}
+#scrolls{margin-top:27px}.links{display:flex;gap:7px 14px;flex-wrap:wrap}
+footer{padding:52px 0 64px;color:var(--muted);font-size:.87rem}footer p{max-width:110ch;margin:11px 0}
+footer strong{color:var(--ink)}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:960px){.hero{grid-template-columns:1fr;gap:36px;padding:46px 0 50px}.hero h1{max-width:15ch}.hero figure{width:min(665px,100%)}.gallery{grid-template-columns:1fr}.hero .lead{max-width:64ch}section.detail{padding:53px 0}}
+@media(max-width:640px){.wrap{width:91%}header{min-height:68px;gap:10px}nav{gap:11px;font-size:.81rem}nav a:first-child{display:none}.brand{font-size:19px;gap:6px}.brand svg{width:30px}.instrument{padding:12px 11px}.meta{font-size:11px}.legend{font-size:11px}.mark{width:14px}.actions{gap:15px 21px}.hero h1{font-size:clamp(40px,12vw,60px)}.dual{grid-template-columns:1fr;gap:31px}.filters{align-items:stretch;gap:13px}.filters label{flex:1 1 146px}select{width:100%;padding:8px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:15px}dd{font-size:34px}dt{font-size:11.5px}.plate figcaption{font-size:.8rem}#chart{height:210px}#detail{font-size:.8rem}.gallery{gap:20px}footer{padding:34px 0}.readout input{width:99%}body{font-size:16px}}
+@media(max-width:365px){nav a:nth-child(2){display:none}.wrap{width:90%}.meta{letter-spacing:0}.legend{justify-content:start;column-gap:12px}}
+</style>
+</head>
+<body>
+<main><div class="night"><div class="wrap">
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#86f4c5" stroke-width="2" stroke-linecap="round" fill="none"><path d="M2 14Q17 1 27 9T38 12M2 21Q17 8 27 16T38 19M2 28Q17 15 27 23T38 26M2 35Q17 22 27 30T38 33"/></g></svg>SheetPatch</div>
+<nav aria-label="Main"><a href="#gaps">Real gaps</a><a href="#compare">Results</a><a href="#cases">Cases</a><a href="https://github.com/CedarloopDataAI/sheetpatch">Code ↗</a></nav></header>
+<div class="hero"><div>
+<span class="eyebrow">Herculaneum · CT surface review</span>
+<h1>Where does the <em>sheet</em> continue?</h1>
+<p class="lead">A hole in a traced surface leaves the path of the papyrus uncertain. Move through the scan and compare two ways to connect the known edges.</p>
+<div class="actions"><a class="button" href="actual2.html">Inspect this gap ↗</a><a href="#compare">Compare 128 patches ↓</a></div>
+</div>
+<figure class="instrument">
+<div class="meta"><span>PHerc0139 &nbsp; / &nbsp; XY section</span><span id="level">Z = 6675</span></div>
+<canvas id="slice" width="1328" height="752" role="img" aria-label="CT slice of scroll PHerc0139 with the thin plate and SheetPatch surface intersections"></canvas>
+<div class="controls"><button id="prev" aria-label="Previous scan slice">←</button><label for="z" class="sr">CT slice</label><input type="range" id="z" min="0" max="20" value="10"><button id="next" aria-label="Next scan slice">→</button></div>
+<div class="legend"><label class="led"><input id="sp" type="checkbox" checked><span class="mark"></span>SheetPatch</label><label class="led"><input id="thin" type="checkbox" checked><span class="mark dashed"></span>Thin plate</label><span id="frame">11 / 21</span></div>
+<figcaption>Row 271, column 246. Toggle both lines off to inspect the CT alone. Neither line is a known answer for this gap.</figcaption>
+</figure></div></div></div>
+<div class="wrap">
+<section id="gaps" class="detail">
+<div class="eyebrow">01 &nbsp; / &nbsp; Unlabeled holes</div>
+<h2>One chart, two different decisions</h2>
+<p class="intro">The W025 mesh contains two enclosed gaps of nine nodes each. Both have intact edges. The CT signal inside the gaps differs. A person needs to check the layer before using any replacement coordinates.</p>
+<div class="dual">
+<div class="gap"><span class="num">271, 246 &nbsp; / &nbsp; PROPOSAL</span><h3>Nine points for review</h3><p>Signal strength at the center matches the surrounding rim. The largest correction is 5.28 voxels from the thin plate. Check whether the green line follows the same layer across slices.</p><a href="actual2.html">Inspect the proposed surface ↗</a></div>
+<div class="gap refuse"><span class="num">135, 73 &nbsp; / &nbsp; PREVIEW ONLY</span><h3>Weak support at the center</h3><p>The center has 68% of the rim’s signal, below the 80% review threshold. The tool saved a preview and withheld the geometry. A tear or a missing trace could both explain a gap.</p><a href="actual1.html">Inspect the withheld surface ↗</a></div>
+</div></section>
+<section id="compare" class="detail tabular">
+<div class="eyebrow">02 &nbsp; / &nbsp; Controlled test</div>
+<h2>Hide the middle and measure the miss</h2>
+<p class="intro">Four scrolls were kept out of training and development. On each of 128 patches we removed known coordinates, predicted them and measured the distance to the ATLAS trace along its normal. Smaller errors mean closer agreement with the trace.</p>
+<div class="filters">
+<label>Gap · nodes<select id="kind"><option value="disk">Large disk · 1,653</option><option value="small">Small disk · 317</option><option value="slit">Wavy slit · 681</option><option value="coarse">Sparse grid · 9</option></select></label>
+<label>Reference method<select id="baseline"><option value="1">Thin plate</option><option value="7">VC inpaint</option><option value="2">CT slope</option><option value="3">Harmonic</option><option value="4">CT peak</option></select></label>
+<label>Scroll<select id="scroll"><option value="all">All four</option><option>PHerc0175A</option><option>PHerc0800</option><option>PHerc1218</option><option>PHerc1447</option></select></label>
+</div>
+<div class="numbers" aria-live="polite">
+<dl><dt id="refTitle">Thin plate · vox</dt><dd id="ref">0.732</dd></dl><dl><dt>SheetPatch · vox</dt><dd id="spMean">0.422</dd></dl><dl><dt>Mean error change</dt><dd id="drop">−42.3%</dd></dl><dl><dt>Lower error on</dt><dd id="wins">111 / 128</dd></dl>
+</div>
+<canvas id="chart" width="1140" height="236" role="img" aria-label="Sorted difference in mean absolute normal error by patch. Use the range slider for exact values."></canvas>
+<div class="key"><span>Change from the reference method · voxels</span><span><span class="sw neg">▰ Higher error</span><span class="sw pos">▰ Lower error</span></span></div>
+<div class="readout"><output id="detail" for="pick"></output><input type="range" id="pick" min="0" max="127" value="64" aria-label="Select patch in order of decreasing change in error"></div>
+<p class="how">Each bar is one patch, sorted from largest loss to largest gain. Move across the plot or use the slider. The summaries include all predictions, even those withheld from export. The large disk and thin plate were the primary comparison. VC inpaint uses the geometry-only hole filler from Volume Cartographer. Each mask uses the same 128 patches.</p>
+<p class="how">The ATLAS traces are approximate. These measurements cannot tell us whether more letters become readable. Patches on a scroll can be correlated. <a href="https://github.com/CedarloopDataAI/sheetpatch/blob/main/docs/validation.md">Read the full evaluation and Volume Cartographer comparison ↗</a></p>
+</section>
+<section class="detail" id="cases">
+<div class="eyebrow">03 &nbsp; / &nbsp; Selected by measured change</div>
+<h2>See where it went wrong</h2>
+<p class="intro">The thin plate was closer to the reference on 17 of the 128 large disks. Start with the largest regression, then inspect the middle and best examples chosen by that same metric.</p>
+<div class="gallery">
+<figure class="plate"><a href="worst.png" aria-label="Open the largest regression comparison at full resolution"><img loading="lazy" width="1778" height="1155" src="worst.png" alt="Four surfaces and their CT sections on the largest regression. Thin plate error 0.668 and SheetPatch error 0.918 voxels."></a><figcaption>Largest regression · PHerc1218-021. Open the figure at full resolution or step through the <a href="worst.html">interactive slices</a>.</figcaption></figure>
+<div><div id="examples">
+<div class="row"><div><b>Largest regression</b><span>0.668 → 0.918</span></div><div class="links"><a href="worst.png">Figure</a><a href="worst.html">Viewer ↗</a></div></div>
+<div class="row"><div><b>Upper middle</b><span>0.662 → 0.411</span></div><div class="links"><a href="middle.png">Figure</a><a href="middle.html">Viewer ↗</a></div></div>
+<div class="row"><div><b>Largest gain</b><span>1.886 → 0.418</span></div><div class="links"><a href="best.png">Figure</a><a href="best.html">Viewer ↗</a></div></div>
+</div>
+<div id="scrolls"><div class="eyebrow">Middle example per scroll</div>
+<div class="row"><b>PHerc0175A</b><div class="links"><a href="PHerc0175A.png">Figure</a><a href="PHerc0175A.html">Viewer ↗</a></div></div>
+<div class="row"><b>PHerc0800</b><div class="links"><a href="PHerc0800.png">Figure</a><a href="PHerc0800.html">Viewer ↗</a></div></div>
+<div class="row"><b>PHerc1218</b><div class="links"><a href="PHerc1218.png">Figure</a><a href="PHerc1218.html">Viewer ↗</a></div></div>
+<div class="row"><b>PHerc1447</b><div class="links"><a href="PHerc1447.png">Figure</a><a href="PHerc1447.html">Viewer ↗</a></div></div>
+</div></div></div></section>
+<footer><strong>SheetPatch · December 2026 · Cedarloop Data AI</strong>
+<p>Research software for reviewing interior holes in papyrus surface charts. The code, analysis and writing were developed with AI assistance. <a href="https://github.com/CedarloopDataAI/sheetpatch">Source, documentation and weights</a> · <a href="https://github.com/CedarloopDataAI/sheetpatch/blob/main/docs/reproduce.md">Reproduce the experiments</a></p>
+<p>CT scans by Angelotti, Parsons, Johnson, Dal Prà, Rudolph, Tafforeau, Mirone et al., <a href="https://github.com/ScrollPrize/open-data">Vesuvius Challenge</a>, 2026. Views are resampled, windowed and annotated. Derived data and images use <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. <a href="https://huggingface.co/datasets/Qualzz20/ATLAS-15k">ATLAS-15k</a> traces by Samir Lerognon, MIT. The original program uses MIT.</p>
+</footer></div></main>
+<script>
+'use strict';
+const D=__DEMO__;
+const get=id=>document.getElementById(id);
+const put=(id,v)=>get(id).textContent=v;
+const scan=new Image();
+function render(){
+  const c=get('slice'),g=c.getContext('2d'),w=scan.width,h=scan.height/D.levels.length,s=c.width/w,k=Number(get('z').value);
+  g.drawImage(scan,0,k*h,w,h,0,0,c.width,c.height);
+  for(const m of [0,1]){
+    if(!get(m?'sp':'thin').checked)continue;
+    const coords=D.planes[m][k];
+    g.beginPath();
+    for(let j=0;j<coords.length;j+=4){g.moveTo(s*coords[j]/50,s*coords[j+1]/50);g.lineTo(s*coords[j+2]/50,s*coords[j+3]/50)}
+    g.setLineDash([]);g.lineCap='round';g.strokeStyle='#0c161b90';g.lineWidth=11;g.stroke();
+    g.strokeStyle=m?'#76ffcb':'#ffb454';g.lineWidth=6;
+    if(!m)g.setLineDash([16,11]);g.stroke();
+  }
+  put('level','Z = '+D.levels[k]);put('frame',(k+1)+' / '+D.levels.length);
+  get('prev').disabled=k<=0;get('next').disabled=k>=D.levels.length-1;
+  get('z').setAttribute('aria-valuetext','Z = '+D.levels[k]);
+}
+scan.onload=()=>{
+  get('z').value=D.index;get('z').max=D.levels.length-1;
+  for(const id of ['sp','thin','z'])get(id).oninput=render;
+  get('prev').onclick=()=>{get('z').stepDown();render()};
+  get('next').onclick=()=>{get('z').stepUp();render()};
+  render();document.documentElement.dataset.ready='1';
+};
+scan.src='data:image/png;base64,'+D.scan;
+const chart=get('chart'),pick=get('pick'),base=get('baseline');
+let cases=[],left=0,pitch=0;
+const n3=n=>n.toFixed(3);
+function mark(){
+ const d=Number(get('baseline').value), i=Number(pick.value), v=cases[i];
+ const report=v[0]+'   '+n3(v[d])+' → '+n3(v[5])+' voxels   ·   '+({'refuse':'refused','preview':'preview only','suggest':'proposed'})[v[6]];
+ put('detail',report);pick.setAttribute('aria-valuetext',report);
+ const scale=Math.min(3,devicePixelRatio||1),w=chart.clientWidth,h=chart.clientHeight;
+ if(w<=70||h<=40)return;
+ chart.width=Math.round(w*scale);chart.height=Math.round(h*scale);
+ const g=chart.getContext('2d');g.scale(scale,scale);
+ left=46;pitch=(w-left-3)/cases.length;
+ const ys=cases.map(r=>r[5]-r[d]),p=Math.max(.1,Math.max(...ys)),m=Math.max(.1,-Math.min(...ys));
+ const minHeight=20, plot=h-38;
+ const upper=Math.max(minHeight,Math.min(plot-minHeight,p*plot/(p+m)));
+ const factor=Math.min(upper/p,(plot-upper)/m), zero=19+upper;
+ g.font='12px monospace';g.textAlign='right';g.textBaseline='middle';
+ for(const y of [upper/factor,0,-(plot-upper)/factor]) {
+   const b=zero-y*factor;g.fillStyle='#515f59';g.fillText(y===0?'0':(y>0?'+':'−')+Math.abs(y).toFixed(2),left-6,b);
+   g.strokeStyle=y===0?'#7b8983':'#d0d9cd';g.beginPath();g.moveTo(left,b);g.lineTo(w,b);g.stroke();
+ }
+ const hx=left+pitch*i;
+ g.fillStyle='#1428251e';g.fillRect(hx,5,pitch,h-10);
+ ys.forEach((y,j)=>{
+    const dh=-factor*y;g.fillStyle=y>0?'#b54a2d':'#007d61';
+    const gap=pitch < 4 ? .24 : 1.3;
+    g.fillRect(left+j*pitch+gap/2,zero,Math.max(.7,pitch-gap),Math.abs(dh)<.6?(dh<0?-.6:.6):dh)
+ });
+ g.fillStyle='#142825';g.beginPath();g.arc(hx+pitch/2,zero-ys[i]*factor,4.3,0,Math.PI*2);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();
+}
+function select(){
+ const d=Number(base.value), sc=get('scroll').value;
+ cases=D.cases[get('kind').value].filter(v=>sc==='all'||v[0].startsWith(sc+'-'));
+ cases.sort((a,b)=>(a[d]-a[5])-(b[d]-b[5]));
+ const avg=j=>cases.reduce((n,v)=>n+v[j],0)/cases.length;
+ put('refTitle',base.selectedOptions[0].textContent+' · vox');put('ref',n3(avg(d)));put('spMean',n3(avg(5)));
+ const diff=100*(avg(5)/avg(d)-1);
+ put('drop',(diff>0?'+':'−')+Math.abs(diff).toFixed(1)+'%');
+ get('drop').style.color=diff>0?'#ae452a':'#006852';
+ put('wins',cases.filter(v=>v[5]<v[d]).length+' / '+cases.length);
+ pick.max=cases.length-1;pick.value=cases.length>>1;mark();
+}
+for(const id of ['baseline','kind','scroll'])get(id).onchange=select;
+pick.oninput=mark;
+function choose(e){
+ if(!pitch)return;
+ const j=Math.min(cases.length-1,Math.max(0,Math.floor((e.clientX-chart.getBoundingClientRect().left-left)/pitch)));
+ if(j!==Number(pick.value)){pick.value=j;mark()}
+}
+chart.onpointermove=choose;chart.onpointerdown=choose;select();
+new ResizeObserver(mark).observe(chart);
+</script>
+</body></html>

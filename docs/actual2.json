@@ -1,0 +1,44 @@
+{
+  "method": "learned",
+  "stride": 10,
+  "spacing_yx": [
+    19.963844299316406,
+    20.117780685424805
+  ],
+  "nodes": 9,
+  "top_left_rc": [
+    267,
+    242
+  ],
+  "review_required": true,
+  "estimated_mae_p90_vox": 1.0785624980926514,
+  "transform_spread_p90_vox": 0.17709903419017792,
+  "max_change_vs_plate_vox": 5.276853561401367,
+  "mean_change_vs_plate_vox": 3.195650339126587,
+  "orientation_reversals_vs_plate": 0,
+  "min_edge_ratio": 0.9880505204200745,
+  "max_edge_ratio": 1.0184526443481445,
+  "min_area_ratio": 0.986338173417846,
+  "max_area_ratio": 1.0351641567145304,
+  "ct_centre_to_rim": 1.00155,
+  "ct_centre_median": 115.59113311767578,
+  "ct_rim_median": 115.41192626953125,
+  "warnings": [],
+  "preview_only": false,
+  "input_xyz_sha256": "f23bfe6930b26517fa1d6f923bddee73d13362f8fb89c2c96d0a202597c73e55",
+  "output_xyz_sha256": "b9b83f44d5762e1f5056084b5190ee14e8ff33cd73c5b445e4bdb7a1023f755d",
+  "ct_crop_xyz_origin": [
+    2920.0,
+    4315.0,
+    6561.0
+  ],
+  "ct_crop_zyx_shape": [
+    228,
+    96,
+    227
+  ],
+  "ct_crop_sha256": "381a8cc9a279a635df4049db6a7be18073209f4c1fddbd8230bab4abccd86a17",
+  "other_invalid_nodes": 21466,
+  "coordinate_space": "XYZ in CT voxels. Rows and columns start at zero.",
+  "scope": "Candidate geometry only. Inspect sections before use. No annotations transferred."
+}

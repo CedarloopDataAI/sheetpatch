@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SheetPatch · Section viewer</title>
+<style>
+:root{color-scheme:dark;--paper:#e8eee9;--muted:#a6b2b2;--mint:#7ee9be;--rule:#334143;--bg:#0d1416;--panel:#131d20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--paper);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1360px;margin:auto;padding:0 3vw 32px}
+header,.top,.settings,.readout,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:66px;border-bottom:1px solid var(--rule)}
+.logo{font-size:19px;font-weight:700;letter-spacing:-.6px;display:inline-flex;gap:10px;align-items:center}
+.logo svg{width:30px;height:30px}
+.mono,output,.top small{font:12px/1.4 ui-monospace,"DejaVu Sans Mono",monospace;color:var(--muted)}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2.15vw,32px);line-height:1.25;letter-spacing:-.8px;overflow-wrap:anywhere}
+.top{padding:25px 0 6px}
+.top small{color:#f4d295;text-transform:uppercase;font-weight:600;letter-spacing:1px}
+#note{max-width:92ch;margin:0 0 20px;color:#bcc9c8}
+select,button{font:inherit;font-weight:560;line-height:1.2;border:1px solid #405154;background:#202d30;border-radius:7px;padding:10px 13px;color:inherit;cursor:pointer}
+select{width:auto;max-width:100%;padding-right:12px}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f5bf67;outline-offset:4px}
+button:hover{background:#354747}button:active{background:#465b5c}
+button:disabled{opacity:.38;cursor:default}
+.settings{padding:13px 0;border-block:1px solid var(--rule);margin:0 0 18px}
+.settings>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.settings label{display:flex;align-items:center;gap:6px}
+.check{cursor:pointer;padding:6px 3px;color:#b6c3c2;user-select:none}
+input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--mint)}
+.ink{width:16px;height:3px;display:inline-block;background:currentColor}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{min-width:0;overflow:hidden;border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
+.readout{padding:17px 19px;gap:6px}
+h2{font-size:16px;letter-spacing:-.12px;font-weight:650}
+output{color:var(--paper)}
+.stage{background:#05090b;overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1.33;touch-action:pan-y}
+.controls{display:flex;align-items:center;gap:15px;padding:14px 19px 7px}
+.controls button{width:40px;height:36px;padding:1px;font-size:18px}
+input[type=range]{margin:0;accent-color:var(--mint);min-width:0;width:100%;cursor:ew-resize}
+.hint{font-size:13px;line-height:1.5;color:var(--muted);padding:4px 19px 18px;min-height:61px}
+footer{align-items:flex-start;font-size:13px;color:var(--muted);margin:18px 0}
+#inspect{min-height:18px;color:var(--mint)}
+#error{color:#ffad90}
+#credit{border-top:1px solid var(--rule);padding:13px 0;color:var(--muted);font-size:12px}
+[hidden]{display:none}
+@media(max-width:925px){.panels{grid-template-columns:1fr}.settings{gap:8px}main{max-width:720px}.top{padding-top:18px}.hint{min-height:0}.settings label{font-size:14px}button{padding:9px}.settings>div{gap:6px}}
+@media(max-width:520px){main{padding-inline:12px}.readout{padding:12px}.controls{padding-inline:12px}#version{font-size:10px}.hint{padding:4px 12px 12px}select{font-size:14px}.settings>div{gap:6px}.top{gap:6px}header{height:54px}}
+</style>
+<main>
+<header><span class="logo"><svg viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-width="2.5" aria-hidden="true"><path d="M3 10Q10 4 16 8T29 6M3 24Q10 18 16 22T29 20" stroke="#627f82"/><path d="M3 17Q10 11 16 15T29 13" stroke="#7ee9be"/></svg>SheetPatch</span><span id="version" class="mono">01 / SURFACE REVIEW</span></header>
+<div class="top"><h1 id="label">Preparing the comparison…</h1><small id="status"></small></div>
+<p id="note"></p><p id="error" role="alert"></p>
+<div class="settings">
+<div><label for="method"><i class="ink" style="color:#7ee9be"></i>Surface</label><select id="method"></select>
+<label for="other"><i class="ink" style="color:#ffc276"></i>Compare</label><select id="other"></select>
+<button id="swap" title="Swap surface and comparison">Swap</button></div>
+<div>
+<label class="check"><input type="checkbox" id="lines" checked>Traces</label>
+<label class="check"><input type="checkbox" id="boundary" checked>Gap</label>
+<label class="check"><input type="checkbox" id="zoom">2×</label>
+<button id="home">Reset</button></div>
+</div>
+<div class="panels">
+<section>
+<div class="readout"><h2 id="plane">Scan section</h2><output id="value" for="slice"></output></div>
+<div class="stage"><canvas id="ct" width="1280" height="960" aria-label="Scan slice with mesh intersections"></canvas></div>
+<div class="controls"><button id="prev" aria-label="Previous slice">←</button><input id="slice" type="range" min="0" aria-label="Selected slice"><button id="next" aria-label="Next slice">→</button></div>
+<p class="hint">Compare where the two surfaces cross the same slice. Hide traces to check continuity in the underlying scan.</p>
+</section>
+<section>
+<div class="readout"><h2>Surface texture</h2><output id="depth" for="offset"></output></div>
+<div class="stage"><canvas id="tex" width="1280" height="960" aria-label="Scan texture on the selected surface"></canvas></div>
+<div class="controls"><button id="lower" aria-label="Decrease normal offset">−</button><input id="offset" type="range" min="-3" max="3" value="0" aria-label="Offset in voxels along the surface normal"><button id="raise" aria-label="Increase normal offset">+</button></div>
+<p class="hint">The outline marks the missing chart region. Sweep the sampling plane through the sheet, or swap methods at the same offset.</p>
+</section>
+</div>
+<footer><span id="details"></span><span class="mono" id="inspect">Move over a CT section for voxel coordinates.</span></footer>
+<p id="credit"></p>
+</main>
+<script>
+'use strict';
+const D=__SHEET_DATA__;
+const $=id=>document.getElementById(id);
+const text=(id,s)=>{$(id).textContent=s};
+const image=async src=>{let a=new Image();a.src='data:image/png;base64,'+src;await a.decode();return a};
+const make=(e,n)=>{let o=new Option(n,String(e));return o};
+const pathColor=['#ffc276','#7ee9be'];
+let pix,frames,outline,available=false,geom;
+function draw(c,src,count,index){
+ const g=c.getContext('2d'),w=src.width,h=src.height/count;
+ const s=Math.min(c.width/w,c.height/h)*($('zoom').checked?2:1),x=(c.width-w*s)/2,y=(c.height-h*s)/2;
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ g.drawImage(src,0,h*index,w,h,x,y,w*s,h*s);
+ return {g,x,y,w,h,s};
+}
+function line(g,l,style,dashed){
+ g.strokeStyle=style;g.lineWidth=dashed?5.2:4.0;g.lineCap='round';
+ g.shadowColor='#000';g.shadowBlur=4;g.stroke(l);g.shadowBlur=0;
+}
+function redraw(){
+ if(!available)return;
+ const m=+$('method').value,b=+$('other').value,k=+$('slice').value,d=+$('offset').value;
+ let cs=draw($('ct'),pix,D.levels.length,k);geom=cs;
+ const {x,y,s,w,h,g}=cs;
+ g.save();g.beginPath();g.rect(x,y,w*s,h*s);g.clip();
+ if($('lines').checked) for(const [method,color] of [[b,0],[m,1]]){
+   if(method<0)continue;
+   const a=D.planes[method][k], l=new Path2D();
+   for(let j=0;j<a.length;j+=4){
+    l.moveTo(x+s*a[j]/50,y+s*a[j+1]/50);l.lineTo(x+s*a[j+2]/50,y+s*a[j+3]/50);
+   }
+   line(g,l,pathColor[color],color===0);
+ }
+ g.restore();
+ const ct=draw($('tex'),frames[m],7,d+3);
+ if($('boundary').checked){
+  ct.g.shadowColor='#021513';ct.g.shadowBlur=3;ct.g.drawImage(outline,ct.x,ct.y,ct.w*ct.s,ct.h*ct.s);ct.g.shadowBlur=0;
+ }
+ text('value',D.axes[2]+' = '+D.levels[k]+'   ·   '+(k+1)+' / '+D.levels.length);
+ text('depth',D.names[m]+'  ·  '+(d>0?'+':'')+d+' vox');
+ $('prev').disabled=(k===0);$('next').disabled=(k===D.levels.length-1);
+ $('lower').disabled=(d===-3);$('raise').disabled=(d===3);
+ $('swap').disabled=b<0||m===b;
+}
+function change(id,amount){const e=$(id);e.value=String(+e.value+amount);redraw()}
+function home(){
+ $('slice').value=D.index;$('offset').value=0;
+ $('method').value=D.names.includes('SheetPatch')?D.names.indexOf('SheetPatch'):D.names.length-1;
+ $('other').value=0;$('lines').checked=true;$('boundary').checked=true;$('zoom').checked=false;
+ redraw();
+}
+async function init(){
+ text('label',D.label);text('note',D.top);text('status',D.status);
+ text('plane',D.axes.slice(0,2)+' scan section');text('credit',D.credit||'Local reconstruction preview. Small scan excerpts are embedded in this file. Keep the original files for review.');
+ text('details',D.count.toLocaleString('en-US')+' missing nodes · grayscale window '+D.contrast.join('–')+' · '+(D.step>1?'interpolated coarse chart':'native chart')+' · offline');
+ document.title=D.label+' · SheetPatch';
+ D.names.forEach((n,i)=>{$('method').add(make(i,n));$('other').add(make(i,n))});
+ $('other').add(make(-1,'Off'));
+ $('slice').max=D.levels.length-1;
+ const sources=await Promise.all([D.scan,D.mask,...D.surfaces].map(image));
+ pix=sources[0];frames=sources.slice(2);
+ const grey=sources[1],a=outline=document.createElement('canvas');a.width=grey.width;a.height=grey.height;
+ const ctx=a.getContext('2d'),W=a.width,H=a.height;
+ ctx.drawImage(grey,0,0);
+ const raw=ctx.getImageData(0,0,W,H),ed=ctx.createImageData(W,H);
+ for(let i=W+1;i<W*(H-1)-1;i++){
+  if(raw.data[i*4]&&[-1,1,W,-W].some(t=>!raw.data[(i+t)*4]))ed.data.set([122,255,210,240],4*i);
+ }
+ ctx.putImageData(ed,0,0);
+ for(const e of document.querySelectorAll('select,input')) e.addEventListener('input',redraw);
+ $('home').onclick=home;
+ $('swap').onclick=()=>{const a=$('method'),b=$('other'),k=a.value;if(+b.value>=0){a.value=b.value;b.value=k;redraw()}};
+ $('ct').onpointermove=e=>{
+  const r=$('ct').getBoundingClientRect(),{x,y,w,h,s}=geom;
+  const i=Math.floor(((e.clientX-r.x)*1280/r.width-x)/s),j=Math.floor(((e.clientY-r.y)*960/r.height-y)/s);
+  if(i>=0&&j>=0&&i<w&&j<h)text('inspect',D.axes[0]+' '+(D.x0+i)+'   '+D.axes[1]+' '+(D.y0+j)+'   '+D.axes[2]+' '+D.levels[+$('slice').value]);
+ };
+ for(const [el,id,delta] of [['prev','slice',-1],['next','slice',1],['lower','offset',-1],['raise','offset',1]])$(el).onclick=()=>change(id,delta);
+ available=true;home();document.documentElement.dataset.ready='1';
+}
+init().catch(()=>text('error','The embedded comparison could not be loaded. Open this whole HTML file in a current web browser.'));
+</script>
+</html>

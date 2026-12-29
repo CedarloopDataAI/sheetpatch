@@ -1,0 +1,45 @@
+{
+  "method": "learned",
+  "stride": 10,
+  "spacing_yx": [
+    20.139150619506836,
+    20.13098907470703
+  ],
+  "nodes": 9,
+  "top_left_rc": [
+    131,
+    69
+  ],
+  "review_required": true,
+  "estimated_mae_p90_vox": 1.2984774112701416,
+  "transform_spread_p90_vox": 0.3654993176460266,
+  "max_change_vs_plate_vox": 2.9936554431915283,
+  "mean_change_vs_plate_vox": 1.441794514656067,
+  "orientation_reversals_vs_plate": 0,
+  "min_edge_ratio": 0.9858462810516357,
+  "max_edge_ratio": 1.0198813676834106,
+  "min_area_ratio": 0.9789971800297462,
+  "max_area_ratio": 1.030695748156969,
+  "ct_centre_to_rim": 0.6755,
+  "ct_centre_median": 68.78164672851562,
+  "ct_rim_median": 101.82305908203125,
+  "warnings": [
+    "Weak CT support in the proposed region"
+  ],
+  "preview_only": true,
+  "input_xyz_sha256": "f23bfe6930b26517fa1d6f923bddee73d13362f8fb89c2c96d0a202597c73e55",
+  "ct_crop_xyz_origin": [
+    2381.0,
+    2913.0,
+    4049.0
+  ],
+  "ct_crop_zyx_shape": [
+    223,
+    193,
+    191
+  ],
+  "ct_crop_sha256": "a3098fd8b4fb083109d7b831aa1f3461cb9e91ce56b171cfa06d62b3215c4842",
+  "other_invalid_nodes": 21466,
+  "coordinate_space": "XYZ in CT voxels. Rows and columns start at zero.",
+  "scope": "Candidate geometry only. Inspect sections before use. No annotations transferred."
+}
